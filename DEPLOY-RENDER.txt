@@ -1,0 +1,8 @@
+RENDER STATIC SITE SETTINGS
+
+Service type: Static Site
+Build command: (leave empty)
+Publish directory: .
+
+Connect the GitHub repository containing index.html, css/, and js/.
+After deployment, test product filters, cart, customer form, and WhatsApp checkout on mobile and desktop.
