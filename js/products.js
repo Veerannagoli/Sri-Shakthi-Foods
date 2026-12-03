@@ -3,45 +3,12 @@
    Replace sample prices and descriptions with confirmed business information before launch.
 */
 const productSeed = [
-  ["Snacks", "Karam Pusa", "A crisp, spicy Andhra-style savoury snack.", 119],
-  ["Snacks", "Sunnundalu", "A traditional Andhra sweet made for festive sharing.", 179],
-  ["Podis", "Dosa Podi", "A flavourful podi to enjoy with dosa and idli.", 149],
-  ["Podis", "Curry Leaf Karam", "Aromatic curry leaf and chilli blend for everyday meals.", 149],
-  ["Spice Powders", "Cumin Powder", "Warm, aromatic cumin powder for everyday cooking.", 139],
-  ["Spice Powders", "Coriander Powder", "Freshly aromatic coriander powder for curries and gravies.", 129],
-  ["Oils", "Sesame Oil – 1 L", "Traditional sesame cooking oil. Store in a cool, dry place.", 349],
-  ["Oils", "Neem Oil", "Neem oil for the uses specified on its product label.", 249],
-  ["Oils", "Mustard Oil", "Bold, aromatic mustard oil for your pantry.", 299],
-  ["Oils", "Groundnut Oil – 1 L", "Traditional groundnut oil for everyday kitchen use.", 299],
-  ["Oils", "Flaxseed Oil", "A speciality oil with a naturally nutty character.", 399],
-  ["Oils", "Cold-Pressed Sunflower Oil", "Cold-pressed sunflower oil for your kitchen.", 329],
-  ["Oils", "Cold-Pressed Sesame Oil", "Traditional cold-pressed sesame oil.", 399],
-  ["Oils", "Cold-Pressed Groundnut Oil", "Traditional cold-pressed groundnut oil.", 349],
-  ["Oils", "Cold-Pressed Coconut Oil", "Naturally aromatic cold-pressed coconut oil.", 379],
-  ["Podis", "Coconut Podi", "A roasted coconut podi to enjoy with rice and tiffin.", 149],
-  ["Oils", "Coconut Oil – 500 ml", "Coconut oil for everyday household use.", 229],
-  ["Pickles", "Chintakaya Pickle", "A tangy Andhra-style raw tamarind pickle.", 179],
-  ["Snacks", "Chilli Fryums", "Crunchy fryums with a spicy chilli flavour.", 109],
-  ["Spice Powders", "Chicken Masala", "An aromatic spice blend for chicken dishes.", 169],
-  ["Spice Powders", "Chilli Flakes", "Crushed chilli flakes for an extra kick of heat.", 129],
-  ["Snacks", "Chekkalu", "Traditional Andhra savoury rice crackers.", 129],
-  ["Pickles", "Cauliflower Pickle", "A spiced cauliflower pickle for everyday meals.", 189],
-  ["Oils", "Castor Oil", "Castor oil. Please follow the product label for intended use.", 199],
-  ["Pickles", "Carrot Pickle", "A sweet and spicy carrot pickle.", 179],
-  ["Pickles", "Capsicum Pickle", "A flavourful capsicum pickle with traditional spices.", 179],
-  ["Pickles", "Cabbage Pickle", "A crunchy cabbage pickle with Andhra-style seasoning.", 179],
-  ["Snacks", "Boondi Mixture", "A savoury mixture and teatime favourite.", 139],
-  ["Snacks", "Boondi Laddu", "A traditional festive sweet.", 169],
-  ["Spice Powders", "Biryani Masala", "A fragrant spice blend for biryani.", 179],
-  ["Spice Powders", "Biryani Leaf Masala", "Aromatic whole-spice blend for biryani.", 189],
-  ["Snacks", "Bellam Gavvalu", "Traditional jaggery-coated shell-shaped sweets.", 159],
-  ["Podis", "Beerakaya Podi", "A traditional ridge-gourd podi.", 149],
-  ["Snacks", "Banana Chips", "Crispy banana chips for teatime.", 129],
-  ["Spice Powders", "Bajji Bonda Mix", "A ready spice and flour blend for bajji and bonda.", 139],
-  ["Snacks", "Atukula Mixture", "A crunchy flattened-rice savoury mixture.", 129],
-  ["Snacks", "Appalam", "Traditional crispy papad for meals.", 89],
-  ["Oils", "Almond Oil", "Almond oil. Please follow the product label for intended use.", 499],
-  ["Pickles", "Allam Pickle", "Aromatic ginger pickle with traditional spices.", 179]
+  ["Pickles","Mango Avakaya","Classic Andhra mango pickle",199], ["Pickles","Gongura Pickle","Tangy sorrel leaves pickle",189], ["Pickles","Lemon Pickle","Traditional sun-cured lemon pickle",179], ["Pickles","Tomato Pickle","Homestyle spicy tomato pickle",169], ["Pickles","Gongura Karam","Bold and tangy gongura flavour",189], ["Pickles","Allam Pickle","Aromatic ginger pickle",179], ["Pickles","Usirikaya Pickle","Traditional gooseberry pickle",199], ["Pickles","Red Chilli Pickle","Fiery Andhra-style chilli pickle",189], ["Pickles","Mixed Vegetable Pickle","A colourful mix of seasonal vegetables",199], ["Pickles","Dosakaya Pickle","Yellow cucumber pickle",179], ["Pickles","Pandu Mirchi Pickle","Ripe red chilli pickle",199], ["Pickles","Garlic Pickle","Rich garlic pickle with spices",199], ["Pickles","Drumstick Pickle","Traditional munagakaya pickle",189], ["Pickles","Kakarakaya Pickle","Bitter gourd pickle",189], ["Pickles","Chintakaya Pickle","Raw tamarind pickle",179], ["Pickles","Cauliflower Pickle","Spiced cauliflower pickle",189], ["Pickles","Cabbage Pickle","Crunchy cabbage pickle",179], ["Pickles","Carrot Pickle","Sweet and spicy carrot pickle",179], ["Pickles","Green Chilli Pickle","Fresh green chilli pickle",179], ["Pickles","Mango Thokku","Grated mango Andhra pickle",189],
+  ["Spice Powders","Guntur Chilli Powder","Deep colour and bold heat",149], ["Spice Powders","Turmeric Powder","Everyday golden turmeric",119], ["Spice Powders","Coriander Powder","Freshly aromatic coriander",129], ["Spice Powders","Cumin Powder","Warm roasted cumin powder",139], ["Spice Powders","Pepper Powder","Pungent black pepper",169], ["Spice Powders","Sambar Powder","South Indian sambar blend",159], ["Spice Powders","Rasam Powder","Fragrant rasam spice mix",149], ["Spice Powders","Garam Masala","Balanced everyday spice blend",169], ["Spice Powders","Chicken Masala","Aromatic chicken curry blend",169], ["Spice Powders","Mutton Masala","Robust mutton curry blend",179], ["Spice Powders","Fish Curry Masala","Coastal-style spice mix",169], ["Spice Powders","Biryani Masala","Layered biryani aroma",179], ["Spice Powders","Vankaya Masala","Brinjal curry spice blend",159], ["Spice Powders","Kura Karam","Andhra everyday curry powder",149], ["Spice Powders","Chilli Flakes","Crushed red chilli",129],
+  ["Podis","Kandi Podi","Classic Andhra lentil powder",149], ["Podis","Idli Karam Podi","A perfect idli companion",139], ["Podis","Nalla Karam Podi","Traditional black spice powder",159], ["Podis","Karivepaku Podi","Fragrant curry leaf podi",149], ["Podis","Munagaku Podi","Nutritious moringa leaf podi",159], ["Podis","Nuvvula Podi","Nutty sesame powder",149], ["Podis","Putnala Podi","Roasted gram podi",129], ["Podis","Palli Podi","Roasted peanut spice powder",139], ["Podis","Flaxseed Podi","Nutty flaxseed blend",159], ["Podis","Coconut Podi","Roasted coconut spice powder",149], ["Podis","Garlic Karam Podi","Bold garlic lentil powder",149], ["Podis","Tomato Podi","Tangy tomato spice powder",149], ["Podis","Gongura Podi","Sour and spicy leaf powder",159], ["Podis","Curry Leaf Karam","Curry leaf and chilli blend",149], ["Podis","Vellulli Karam","Traditional garlic karam",149],
+  ["Oils","Cold-Pressed Groundnut Oil","Wood-pressed peanut oil",349], ["Oils","Cold-Pressed Sesame Oil","Traditional gingelly oil",399], ["Oils","Cold-Pressed Coconut Oil","Naturally aromatic coconut oil",379], ["Oils","Cold-Pressed Sunflower Oil","Everyday cooking oil",329], ["Oils","Groundnut Oil – 1 L","Traditional peanut oil",299], ["Oils","Sesame Oil – 1 L","Pure sesame cooking oil",349], ["Oils","Coconut Oil – 500 ml","Everyday coconut oil",229], ["Oils","Castor Oil","Traditional castor oil",199], ["Oils","Flaxseed Oil","Nutty speciality oil",399], ["Oils","Mustard Oil","Bold aromatic mustard oil",299],
+  ["Snacks","Rice Fryums","Classic sun-dried rice fryums",99], ["Snacks","Sago Fryums","Light and crispy fryums",99], ["Snacks","Wheat Fryums","Crispy wheat-based fryums",109], ["Snacks","Ring Fryums","Fun crunchy rings",99], ["Snacks","Wheel Fryums","Colourful wheel-shaped fryums",99], ["Snacks","Chilli Fryums","Spicy crunchy fryums",109], ["Snacks","Vadam","Traditional rice vadam",119], ["Snacks","Appalam","Crispy traditional papad",89], ["Snacks","Potato Chips","Thin and crispy potato chips",119], ["Snacks","Banana Chips","Traditional banana wafers",129], ["Snacks","Masala Peanuts","Crunchy spiced peanuts",119], ["Snacks","Chekkalu","Andhra savoury rice crackers",129], ["Snacks","Murukulu","Crispy traditional chakralu",129], ["Snacks","Janthikalu","Classic crunchy snack",129], ["Snacks","Ribbon Pakoda","Light and crispy ribbon snack",129], ["Snacks","Boondi Mixture","A savoury tea-time favourite",139], ["Snacks","Karam Pusa","Spicy crunchy sev",119], ["Snacks","Atukula Mixture","Crispy flattened rice mixture",129], ["Snacks","Corn Flakes Mixture","Crunchy savoury mix",139], ["Snacks","Peanut Chikki","Traditional jaggery peanut sweet",119],
+  ["Pickles","Mango Ginger Pickle","Fresh mango ginger with spices",189], ["Pickles","Capsicum Pickle","Aromatic capsicum pickle",179], ["Pickles","Pineapple Pickle","Sweet and tangy fruit pickle",199], ["Pickles","Raw Papaya Pickle","Traditional papaya pickle",179], ["Spice Powders","Bajji Bonda Mix","Crispy snack flour blend",139], ["Spice Powders","Dosa Podi","Aromatic dosa spice blend",149], ["Spice Powders","Pappula Podi","Roasted gram seasoning",129], ["Spice Powders","Biryani Leaf Masala","Fragrant whole-spice blend",189], ["Podis","Menthikura Podi","Fenugreek leaf podi",159], ["Podis","Beerakaya Podi","Ridge gourd skin podi",149], ["Podis","Dosakaya Podi","Yellow cucumber podi",149], ["Podis","Kobbari Karam","Coconut chilli powder",149], ["Oils","Almond Oil","Premium almond oil",499], ["Oils","Neem Oil","Traditional neem oil",249], ["Snacks","Nuvvula Undalu","Sesame jaggery bites",149], ["Snacks","Ravva Laddu","Traditional sweet treat",149], ["Snacks","Boondi Laddu","Festive Andhra sweet",169], ["Snacks","Kajjikayalu","Crispy stuffed sweet",169], ["Snacks","Sunnundalu","Traditional urad dal sweet",179], ["Snacks","Bellam Gavvalu","Traditional jaggery shell sweets",159]
 ];
 const productDescriptions = {
   "Pickles":"A traditional Andhra-style favourite, prepared with a thoughtful blend of spices. A delicious companion to everyday meals.",
@@ -61,4 +28,10 @@ const productImageByCategory = {
 const slugify = n => n.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const sizeSets = {"Pickles":[["250 g",1],["500 g",1.9]],"Spice Powders":[["250 g",1],["500 g",1.9]],"Podis":[["250 g",1],["500 g",1.9]],"Oils":[["250 ml",1],["500 ml",1.9]],"Snacks":[["250 g",1],["500 g",1.9]]};
 const priceFor = (base,m) => m===1 ? base : Math.round(base*m/5)*5-1; // sample pricing — replace with real prices
-const products = productSeed.map((p,i)=>({id:i+1,category:p[0],name:p[1],description:productDescriptions[p[0]],price:p[3],size:sizeSets[p[0]][0][0],sizes:sizeSets[p[0]].map(([label,m])=>({label,price:priceFor(p[3],m)})),slug:slugify(p[1]),image:`assets/products/${slugify(p[1])}.jpg`,fallback:productImageByCategory[p[0]],color:productColors[p[0]],tag:i<8?"CUSTOMER FAVOURITE":"",featured:i<8}));
+// Products that have a real photo in assets/products/ (these are shown first and used in the moving strip).
+// When you add a new real photo, add its file name (without .jpg) here.
+const realPhotoSlugs = ["allam-pickle", "almond-oil", "appalam", "atukula-mixture", "bajji-bonda-mix", "banana-chips", "beerakaya-podi", "bellam-gavvalu", "biryani-leaf-masala", "biryani-masala", "boondi-laddu", "boondi-mixture", "cabbage-pickle", "capsicum-pickle", "carrot-pickle", "castor-oil", "cauliflower-pickle", "chekkalu", "chicken-masala", "chilli-flakes", "chilli-fryums", "chintakaya-pickle", "coconut-oil-500-ml", "coconut-podi", "cold-pressed-coconut-oil", "cold-pressed-groundnut-oil", "cold-pressed-sesame-oil", "cold-pressed-sunflower-oil", "coriander-powder", "cumin-powder", "curry-leaf-karam", "dosa-podi", "flaxseed-oil", "groundnut-oil-1-l", "karam-pusa", "mustard-oil", "neem-oil", "sesame-oil-1-l", "sunnundalu"];
+const products = productSeed.map((p,i)=>({id:i+1,category:p[0],name:p[1],description:productDescriptions[p[0]],price:p[3],size:sizeSets[p[0]][0][0],sizes:sizeSets[p[0]].map(([label,m])=>({label,price:priceFor(p[3],m)})),slug:slugify(p[1]),image:`assets/products/${slugify(p[1])}.jpg`,fallback:productImageByCategory[p[0]],color:productColors[p[0]],tag:"",featured:false,hasPhoto:realPhotoSlugs.includes(slugify(p[1]))}));
+products.filter(x=>x.hasPhoto).slice(0,8).forEach(x=>{x.tag="CUSTOMER FAVOURITE";x.featured=true;});
+// Ticker: 15 products with real photos, picked evenly across the list
+const tickerProducts = (()=>{const r=products.filter(x=>x.hasPhoto);const n=Math.min(15,r.length);return Array.from({length:n},(_,k)=>r[Math.floor(k*r.length/n)]);})();

@@ -16,3 +16,6 @@ HOW TO ADD YOUR PHOTOS
    wholesale-van.jpg          (wide, 1200x600)
    NOTE: your 9 photos are added (originals were ~680 px wide). Higher-resolution versions (1200 px+) will look sharper.
 5. Product photos: the 25 real poster photos are already added. They are landscape (3:2); keep using 3:2 (e.g. 1200x800) for the rest.
+
+6. To add a new product photo: save it as assets/products/<name>.jpg, then add <name> to the realPhotoSlugs list at the top of js/products.js (so it shows first and in the moving strip).
+7. When your real prices are in js/products.js, set samplePrices:false in js/config.js to hide the 'sample price' note.
