@@ -1,6 +1,6 @@
 /* BUSINESS SETTINGS — update these before publishing */
 window.SRI_SHAKTHI_CONFIG = {
-  whatsappNumber: "918818224590", // India country code + 10-digit number, no + or spaces
+  whatsappNumber: "919381247573", // India country code + 10-digit number, no + or spaces
   currency: "INR",
   currencySymbol: "₹",
   brandName: "Sri Shakthi Foods",
