@@ -9,7 +9,18 @@ const path = require('path');
 const vm = require('vm');
 
 const PORT = process.env.PORT || 3000;
+<<<<<<< HEAD
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
+=======
+/* Data folder: DATA_DIR if it can be written to, otherwise ./data (so a wrong DATA_DIR never crashes the site). */
+const LOCAL_DATA = path.join(__dirname, 'data');
+let DATA_DIR = path.resolve(process.env.DATA_DIR || LOCAL_DATA);
+try { fs.mkdirSync(path.join(DATA_DIR, 'uploads'), { recursive: true }); fs.accessSync(DATA_DIR, fs.constants.W_OK); }
+catch (e) {
+  console.warn(`WARNING: cannot write to DATA_DIR "${DATA_DIR}" (${e.code}). On Render this means no Disk is attached. Using ${LOCAL_DATA} instead; changes will be LOST on every restart/deploy until a Disk is added.`);
+  DATA_DIR = LOCAL_DATA;
+}
+>>>>>>> 754d5e6 (done)
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const CATALOG_FILE = path.join(DATA_DIR, 'catalog.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
