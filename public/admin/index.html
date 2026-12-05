@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Sri Shakthi Foods</title>
+<link rel="icon" href="../assets/brand/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<section id="login" class="login" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="brand login-brand"><span class="brand-mark"><img src="../assets/brand/icon.png" alt="" width="84" height="84"></span><span><b>SRI SHAKTHI</b><small>FOODS &amp; TRADITIONS</small></span></div>
+    <h1>Shop admin</h1>
+    <p class="muted">Sign in to add products and update prices and photos.</p>
+    <label class="field"><span>Password</span>
+      <span class="pw"><input id="pw" type="password" autocomplete="current-password" required autofocus><button type="button" id="pwToggle" class="link" aria-label="Show password">Show</button></span>
+    </label>
+    <p class="error" id="loginError" role="alert" hidden></p>
+    <button class="btn primary wide" id="loginBtn">Sign in</button>
+    <a class="back" href="../">← Back to the shop</a>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="top-in">
+      <div class="brand"><span class="brand-mark"><img src="../assets/brand/icon.png" alt="" width="52" height="52"></span><span><b>SRI SHAKTHI</b><small>FOODS &amp; TRADITIONS</small></span></div>
+      <div class="top-title"><h1>Product manager</h1><span class="muted" id="updated">Products, prices and photos</span></div>
+      <nav><a class="btn ghost" href="../" target="_blank" rel="noopener">View shop</a><button class="btn ghost" id="logout">Sign out</button></nav>
+    </div>
+  </header>
+
+  <div class="warn" id="pwWarn" hidden><b>Security:</b> the default password is still in use. Set the <code>ADMIN_PASSWORD</code> setting on your host so only you can sign in.</div>
+
+  <main class="wrap">
+    <div class="tabs" role="tablist">
+      <button class="tab on" role="tab" aria-selected="true" data-view="products">Products</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="categories">Category photos</button>
+    </div>
+
+    <div id="viewProducts">
+    <dl class="stats" id="stats"></dl>
+
+    <div class="toolbar">
+      <label class="search"><span class="sr">Search products</span><input id="search" type="search" placeholder="Search products"></label>
+      <label><span class="sr">Category</span><select id="cat"></select></label>
+      <div class="chips" role="group" aria-label="Filter">
+        <button class="chip on" data-f="all">All</button><button class="chip" data-f="noprice">Needs price</button><button class="chip" data-f="nophoto">Needs photo</button><button class="chip" data-f="dirty">Unsaved</button>
+      </div>
+      <button class="btn primary" id="addBtn">＋ Add product</button>
+      <button class="btn ghost" id="bulkBtn" aria-expanded="false" aria-controls="bulk">Set prices for a category</button>
+    </div>
+
+    <section class="bulk" id="bulk" hidden>
+      <h2>Set prices for a whole category</h2>
+      <p class="muted">Fills the price boxes below. Nothing is saved until you press Save changes, so you can still adjust single items.</p>
+      <div class="bulk-grid">
+        <label class="field"><span>Category</span><select id="bulkCat"></select></label>
+        <label class="field"><span id="bulkL0">First size</span><span class="money"><i>₹</i><input id="bulk0" inputmode="decimal" placeholder="e.g. 180"></span></label>
+        <label class="field"><span id="bulkL1">Second size</span><span class="money"><i>₹</i><input id="bulk1" inputmode="decimal" placeholder="e.g. 340"></span></label>
+        <label class="check"><input type="checkbox" id="bulkEmpty" checked> Only items that have no price yet</label>
+        <button class="btn primary" id="bulkApply">Apply</button>
+      </div>
+    </section>
+
+    <p class="count muted" id="count"></p>
+    <div id="list" class="list"></div>
+    <p class="empty" id="empty" hidden>No products match. Try another search or filter.</p>
+    </div>
+
+    <section id="viewCategories" hidden>
+      <h2 class="sec-title">Category photos</h2>
+      <p class="muted">These are the round pictures in the shop's category strip. Upload any photo (it is cropped to a square automatically). The change is live straight away.</p>
+      <div class="cat-grid" id="catGrid"></div>
+    </section>
+  </main>
+
+  <div class="savebar" id="savebar" hidden>
+    <span id="saveMsg"></span>
+    <div><button class="btn ghost" id="discard">Discard</button><button class="btn primary" id="save">Save changes</button></div>
+  </div>
+</div>
+
+<div class="modal" id="pModal" hidden>
+  <form class="modal-card" id="pForm" role="dialog" aria-modal="true" aria-labelledby="pTitle" autocomplete="off">
+    <div class="modal-head"><h2 id="pTitle">Add a product</h2><button type="button" class="link" id="pClose" aria-label="Close">✕</button></div>
+    <div class="modal-body">
+      <label class="field"><span>Category</span><select id="pCat" required></select></label>
+      <label class="field"><span>Product name (English)</span><input id="pName" maxlength="80" required placeholder="e.g. Ginger Garlic Pickle"></label>
+      <label class="field"><span>Telugu name <i class="opt">optional</i></span><input id="pTe" maxlength="80" lang="te" placeholder="e.g. అల్లం వెల్లుల్లి"></label>
+      <label class="field"><span>Short description <i class="opt">optional — leave empty to use the category text</i></span><textarea id="pDesc" maxlength="300" rows="2"></textarea></label>
+      <div class="two" id="pPrices">
+        <label class="field"><span id="pL0">Price</span><span class="money"><i>₹</i><input id="pP0" inputmode="decimal" placeholder="Not set"></span></label>
+        <label class="field"><span id="pL1">Price</span><span class="money"><i>₹</i><input id="pP1" inputmode="decimal" placeholder="Not set"></span></label>
+      </div>
+      <label class="field" id="pPhotoWrap"><span>Photo <i class="opt">optional — you can add it later</i></span><input id="pPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <p class="error" id="pError" role="alert" hidden></p>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn ghost" id="pCancel">Cancel</button><button class="btn primary" id="pSubmit">Add product</button></div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../js/products.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,40 +1,48 @@
 # Sri Shakthi Foods — Static Website
 
-A responsive, multi-section static storefront with a 100-product editable catalogue, category filters, search, product quick view, cart, customer details form and WhatsApp order hand-off.
+A responsive, multi-section static storefront with a 112-product editable catalogue, category filters, search, product quick view, cart, customer details form and WhatsApp order hand-off.
 
 ## Run locally
 
-1. Extract the ZIP.
-2. Open `index.html` in a browser, or run a local static server from this folder:
-   - Python: `python -m http.server 8000`
-   - Open `http://localhost:8000`
+1. Install Node.js 18 or newer.
+2. In this folder run `npm install`, then `ADMIN_PASSWORD=yourpassword node server.js`
+   (Windows PowerShell: `$env:ADMIN_PASSWORD="yourpassword"; node server.js`).
+3. Shop: http://localhost:3000  ·  Admin: http://localhost:3000/admin
 
-No backend, database, build step or npm installation is required.
+## Admin panel (products, prices and photos)
 
-## Deploy on Render (Static Site)
+Open `/admin` and sign in with `ADMIN_PASSWORD`. The header shows the same trident logo as the shop.
 
-1. Push this folder to a GitHub repository.
-2. In Render choose **New → Static Site** and connect the repository.
-3. Set **Root Directory** to the project folder if it is inside a larger repository.
-4. Build Command: leave blank.
-5. Publish Directory: `.`
-6. Deploy.
+**Products tab**
+- **＋ Add product** — pick a category, type the name (Telugu name, description, prices and photo are optional) and press *Add product*. It appears on the shop immediately, with the next SF number.
+- Products you add are marked **Added by you** and have **Edit details** and **Delete**. (The original 112 products cannot be deleted; you can still change their prices and photos.)
+- Change the 250 g / 500 g (or ml) price of any product, then press **Save changes** (or Ctrl+S). Leave a box empty to show "Price on WhatsApp".
+- **Set prices for a category** fills a whole category at once; you can still edit single items before saving.
+- **Change photo** uploads a JPG, PNG or WebP (big phone photos are resized automatically). **Use original photo** goes back to the earlier image.
+- Search, category and "Needs price / Needs photo / Unsaved" filters help you find what is left to do.
 
-## Important: configure before publishing
+**Category photos tab** — change the round pictures in the shop's category strip. Photos are cropped to a square automatically. Categories that still have a generated "DUMMY IMAGE" (Non-Veg Pickles, Herbal Powders, Vadiyalu) are flagged *Needs a real photo*.
 
-- Open `js/config.js` and replace `91XXXXXXXXXX` with the business WhatsApp number (country code + 10 digits, numbers only; example format `919876543210`).
-- Open `js/products.js` and replace the 100 sample product names, sizes, descriptions and illustrative prices with the real catalogue.
-- Replace each product's `image: ""` with a local image path or image URL. The current design uses branded colour-block placeholders, so the site works before product photography is ready.
-- Update contact/location copy in `index.html` as required.
+Changes appear on the shop immediately for every visitor. Sign-in lasts 12 hours; repeated wrong passwords are blocked for 15 minutes.
+
+Saved data lives in `data/catalog.json` and `data/uploads/` (or in `DATA_DIR`). **Back this folder up** — it holds your added products, prices and photos. See `DEPLOY-RENDER.txt` for keeping it on Render.
+
+## Folder layout
+
+`server.js` (server + admin API) · `public/` (the website and `public/admin/`) · `data/` (created automatically, not in git)
 
 ## Catalogue editing
 
-`js/products.js` contains `productSeed`, with 100 starter items. Each row is `[category, name, short description, price]`. The catalogue is rendered automatically. Supported categories: Pickles, Spice Powders, Podis, Oils, Snacks.
+`public/js/products.js` contains `productSeed` (112 items, built from the owner's notebook list). Each row is `[category, name, (unused), price, Telugu name]`. The catalogue is rendered automatically. Categories: Veg Pickles, Non-Veg Pickles, Spice Powders, Podis, Herbal Powders, Vadiyalu, Oils, Snacks.
 
 ## WhatsApp checkout
 
 Cart and customer details stay in the visitor's browser. On submit, the website creates an order summary and opens WhatsApp using the configured business number. The visitor must press Send in WhatsApp. This static site does not store orders or process online payments.
 
-## Price note
+## Prices
 
-All current prices are illustrative starter values for layout/testing, not verified Sri Shakthi Foods prices. Replace them before taking live orders.
+Prices start blank and show "Price on WhatsApp". Set them in the admin panel. Once every item in a cart has a price, the cart and the WhatsApp order message include the amounts and a subtotal; otherwise prices are confirmed on WhatsApp.
+
+## Dummy images
+
+Items without a real photo use a generated dummy image (marked "DUMMY IMAGE"). To replace one, drop your photo into `public/assets/products/` with the **same file name** (see `IMAGE-NAMES.csv`). Photos of old catalogue items that are no longer listed are in `public/assets/unused/`.

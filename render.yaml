@@ -1,0 +1,21 @@
+# Render Blueprint: Web Service (needed for the admin panel; a plain Static Site cannot save changes)
+services:
+  - type: web
+    name: sri-shakthi-foods
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false            # you will be asked for it in the Render dashboard
+      - key: SESSION_SECRET
+        generateValue: true
+      # To keep admin changes across restarts/deploys, use a paid plan, add a Disk
+      # mounted at /var/data and uncomment the next two lines:
+      # - key: DATA_DIR
+      #   value: /var/data
+    # disk:
+    #   name: shop-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

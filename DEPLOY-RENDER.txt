@@ -1,8 +1,18 @@
-RENDER STATIC SITE SETTINGS
+DEPLOY ON RENDER (Web Service, needed for the admin panel)
 
-Service type: Static Site
-Build command: (leave empty)
-Publish directory: .
+1. Push this folder to GitHub (the files package.json, server.js and the public/ folder must be at the top).
+2. In Render choose New > Web Service and connect the repository.
+3. Settings:
+     Runtime ........ Node
+     Build command .. npm install
+     Start command .. node server.js
+4. Under Environment add:
+     ADMIN_PASSWORD = a strong password only you know   (REQUIRED)
+5. Deploy. Shop: https://your-site.onrender.com   Admin: https://your-site.onrender.com/admin
 
-Connect the GitHub repository containing index.html, css/, and js/.
-After deployment, test product filters, cart, customer form, and WhatsApp checkout on mobile and desktop.
+KEEPING YOUR CHANGES SAFE
+Render's free plan wipes saved files on every restart or deploy, so prices and uploaded photos would reset.
+To keep them: use a paid plan, add a Disk (mount path /var/data, 1 GB) and add the environment variable
+     DATA_DIR = /var/data
+Prices and photos are then stored on that disk and survive restarts and deploys.
+(A plain "Static Site" on Render cannot save admin changes.)
