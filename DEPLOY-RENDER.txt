@@ -1,18 +1,40 @@
-DEPLOY ON RENDER (Web Service, needed for the admin panel)
+DEPLOY ON RENDER (Web Service)
 
-1. Push this folder to GitHub (the files package.json, server.js and the public/ folder must be at the top).
-2. In Render choose New > Web Service and connect the repository.
-3. Settings:
+1. Push this folder to GitHub (package.json, server.js and the public/ folder at the top).
+2. Render > New > Web Service > connect the repository.
      Runtime ........ Node
      Build command .. npm install
      Start command .. node server.js
-4. Under Environment add:
+3. Environment variables:
      ADMIN_PASSWORD = a strong password only you know   (REQUIRED)
-5. Deploy. Shop: https://your-site.onrender.com   Admin: https://your-site.onrender.com/admin
+4. Deploy. Shop: https://your-site.onrender.com   Admin: https://your-site.onrender.com/admin
 
-KEEPING YOUR CHANGES SAFE
-Render's free plan wipes saved files on every restart or deploy, so prices and uploaded photos would reset.
-To keep them: use a paid plan, add a Disk (mount path /var/data, 1 GB) and add the environment variable
-     DATA_DIR = /var/data
-Prices and photos are then stored on that disk and survive restarts and deploys.
-(A plain "Static Site" on Render cannot save admin changes.)
+
+KEEP YOUR CHANGES PERMANENTLY (free, ~5 minutes)
+
+Render's free plan erases its files every time the server restarts, so prices and photos saved by the
+admin panel disappear. The fix is to store them on Supabase (free) instead of on Render.
+
+1. Go to https://supabase.com, sign up, and click "New project". Pick any name and a database password
+   (you will not need the password again) and a region close to you (e.g. Mumbai). Wait until it is ready.
+2. Open  Project Settings > API  (or "API Keys").  Copy two things:
+     - Project URL ........ looks like  https://abcdxyz.supabase.co
+     - service_role key ... the SECRET key (not the "anon" key). Keep it private.
+3. In Render open your service > Environment and add:
+     SUPABASE_URL          = the Project URL
+     SUPABASE_SERVICE_KEY  = the service_role key
+   Render restarts the service. The first start creates a storage bucket called "shop-data" by itself.
+4. Log in to /admin. The red "Changes are not permanent" warning must be gone. Now save a price and upload a photo.
+5. Test it: in Render choose Manual Deploy > Restart service (or wait for it to sleep and wake).
+   Your prices and photos must still be there.
+
+Notes
+- Anything you saved BEFORE this change is already gone and must be entered once more.
+- Your photos and prices now live in Supabase (Storage > shop-data). Never put the service_role key in the website
+  files or GitHub; only in Render's Environment settings.
+- If Supabase cannot be reached when the server starts, the server retries and then stops instead of starting empty,
+  so your data cannot be overwritten by mistake. Check the two variables if that happens.
+- Free Supabase projects are paused after about a week with no activity. The server contacts Supabase every 12 hours
+  to prevent this. If the site ever shows no photos, open the Supabase dashboard and click "Restore project".
+- Paid alternative: a Render Disk (mount /var/data, set DATA_DIR=/var/data) also works, no Supabase needed.
+- Health check URL for UptimeRobot: /healthz (shows "supabase" when permanent storage is active).

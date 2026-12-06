@@ -1,6 +1,8 @@
 'use strict';
 /* Sri Shakthi Foods — storefront + admin API.
-   Env: ADMIN_PASSWORD (required for real use), SESSION_SECRET, DATA_DIR (default ./data), PORT */
+   Env: ADMIN_PASSWORD (required for real use), SESSION_SECRET, PORT
+   Permanent storage (recommended on Render free): SUPABASE_URL, SUPABASE_SERVICE_KEY, SUPABASE_BUCKET (default shop-data)
+   Or a Render Disk: DATA_DIR (e.g. /var/data) */
 const express = require('express');
 const multer = require('multer');
 const crypto = require('crypto');
@@ -29,10 +31,63 @@ if (usingDefaultPassword) console.warn('WARNING: ADMIN_PASSWORD is not set. Usin
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
-/* ---------- catalog store (atomic JSON file) ---------- */
+/* ---------- storage: Supabase (permanent, free) or local disk ---------- */
+const SB_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+const SB_KEY = process.env.SUPABASE_SERVICE_KEY || '';
+const SB_BUCKET = process.env.SUPABASE_BUCKET || 'shop-data';
+const REMOTE = !!(SB_URL && SB_KEY);
+const PERSISTENT = REMOTE || DATA_DIR !== LOCAL_DATA;
+// Old-style service_role keys are JWTs (start with "eyJ") and go in both headers; new sb_secret_ keys go in apikey only.
+const sbHeaders = extra => ({ ...(SB_KEY.startsWith('sb_') ? {} : { Authorization: `Bearer ${SB_KEY}` }), apikey: SB_KEY, ...extra });
+const sbObj = p => `${SB_URL}/storage/v1/object/${SB_BUCKET}/${p}`;
+const sbPublicBase = `${SB_URL}/storage/v1/object/public/${SB_BUCKET}/`;
+const sbFail = async (what, r) => new Error(`Supabase ${what} failed (${r.status}): ${(await r.text()).slice(0, 200)}`);
+const store = REMOTE ? {
+  async init() {
+    const b = await fetch(`${SB_URL}/storage/v1/bucket/${SB_BUCKET}`, { headers: sbHeaders() });
+    if (b.status === 404 || b.status === 400) {   // first run: create a public bucket for photos + catalog
+      const c = await fetch(`${SB_URL}/storage/v1/bucket`, { method: 'POST', headers: sbHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ id: SB_BUCKET, name: SB_BUCKET, public: true }) });
+      if (!c.ok && c.status !== 409) throw await sbFail('bucket creation', c);
+    } else if (!b.ok) throw await sbFail('bucket check', b);
+  },
+  async load() {
+    const r = await fetch(sbObj('catalog.json') + '?t=' + Date.now(), { headers: sbHeaders(), cache: 'no-store' });
+    if (r.ok) return JSON.parse(await r.text());
+    const t = await r.text();
+    if (r.status === 404 || (r.status === 400 && /not.?found/i.test(t))) return null;   // nothing saved yet
+    throw new Error(`Supabase load failed (${r.status}): ${t.slice(0, 200)}`);
+  },
+  async save(json) {
+    const r = await fetch(sbObj('catalog.json'), { method: 'POST', headers: sbHeaders({ 'Content-Type': 'application/json', 'x-upsert': 'true' }), body: json });
+    if (!r.ok) throw await sbFail('save', r);
+  },
+  async putImage(name, buf, type) {
+    const r = await fetch(sbObj('uploads/' + name), { method: 'POST', headers: sbHeaders({ 'Content-Type': type, 'x-upsert': 'true' }), body: buf });
+    if (!r.ok) throw await sbFail('upload', r);
+    return sbPublicBase + 'uploads/' + name;
+  },
+  async delImage(url) {
+    if (!url || !url.startsWith(sbPublicBase)) return;
+    const r = await fetch(sbObj(url.slice(sbPublicBase.length)), { method: 'DELETE', headers: sbHeaders() });
+    if (!r.ok && r.status !== 404) throw await sbFail('delete', r);
+  },
+  async ping() { await fetch(sbObj('catalog.json') + '?t=' + Date.now(), { headers: sbHeaders({ Range: 'bytes=0-0' }) }); }
+} : {
+  async init() {},
+  async load() { try { return JSON.parse(fs.readFileSync(CATALOG_FILE, 'utf8')); } catch (e) { return null; } },
+  async save(json) { const tmp = CATALOG_FILE + '.tmp'; fs.writeFileSync(tmp, json); fs.renameSync(tmp, CATALOG_FILE); },
+  async putImage(name, buf) { fs.writeFileSync(path.join(UPLOAD_DIR, name), buf); return '/uploads/' + name; },
+  async delImage(url) { if (url && url.startsWith('/uploads/')) fs.unlink(path.join(UPLOAD_DIR, path.basename(url)), () => {}); },
+  async ping() {}
+};
+console.log(REMOTE ? `Storage: Supabase bucket "${SB_BUCKET}" (permanent)` : PERSISTENT ? `Storage: disk ${DATA_DIR}` : 'WARNING: Storage is temporary (no Supabase / Disk). Admin changes will be LOST when the server restarts.');
+
+/* ---------- catalog store ---------- */
 let catalog = { products: {}, custom: [], categories: {}, nextId: 0, updatedAt: null };
-try { catalog = { ...catalog, ...JSON.parse(fs.readFileSync(CATALOG_FILE, 'utf8')) }; } catch (e) { /* first run */ }
-catalog.products = catalog.products || {}; catalog.custom = catalog.custom || []; catalog.categories = catalog.categories || {};
+function hydrate(data) {
+  catalog = { ...catalog, ...(data || {}) };
+  catalog.products = catalog.products || {}; catalog.custom = catalog.custom || []; catalog.categories = catalog.categories || {};
+}
 
 /* The built-in 112 products live in public/js/products.js. Read them here so the server knows
    which product names / categories are valid (runs in an empty sandbox, nothing else is exposed). */
@@ -44,11 +99,12 @@ const CAT_KEYS = Object.fromEntries([['all', 'All'], ...CATEGORIES.map(c => [slu
 const BUILTIN_COUNT = seed.productSeed.length;
 catalog.nextId = Math.max(catalog.nextId || 0, BUILTIN_COUNT, ...catalog.custom.map(c => c.id || 0));
 const knownSlug = slug => BUILTIN.has(slug) || catalog.custom.some(c => c.slug === slug);
+let pending = Promise.resolve();   // serialised writes; admin responses wait for this
 function saveCatalog() {
   catalog.updatedAt = new Date().toISOString();
-  const tmp = CATALOG_FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(catalog, null, 2));
-  fs.renameSync(tmp, CATALOG_FILE);
+  const json = JSON.stringify(catalog, null, 2);
+  pending = pending.catch(() => {}).then(() => store.save(json));
+  pending.catch(e => console.error('SAVE FAILED:', e.message));
 }
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const cleanPrice = v => {
@@ -81,11 +137,21 @@ app.disable('x-powered-by');
 app.use((req, res, next) => { res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'SAMEORIGIN' }); next(); });
 app.use(express.json({ limit: '200kb' }));
 
+/* Admin writes answer only after the data is safely stored. */
+app.use('/api/admin', (req, res, next) => {
+  if (req.method === 'GET') return next();
+  const send = res.json.bind(res);
+  res.json = body => { const p = pending; p.then(() => send(body), () => { res.status(502); send({ error: 'Could not save to storage. Please try again in a moment.' }); }); return res; };
+  next();
+});
+
+app.get('/healthz', (req, res) => res.json({ ok: true, storage: REMOTE ? 'supabase' : PERSISTENT ? 'disk' : 'temporary' }));
+
 /* ---------- public API ---------- */
 app.get('/api/catalog', (req, res) => { res.set('Cache-Control', 'no-cache'); res.json(catalog); });
 
 /* ---------- admin API ---------- */
-app.get('/api/admin/session', (req, res) => res.json({ loggedIn: validToken(getCookie(req, 'ssf_admin')), defaultPassword: usingDefaultPassword }));
+app.get('/api/admin/session', (req, res) => res.json({ loggedIn: validToken(getCookie(req, 'ssf_admin')), defaultPassword: usingDefaultPassword, persistent: PERSISTENT }));
 app.post('/api/admin/login', (req, res) => {
   const ip = req.ip;
   if (throttled(ip)) return res.status(429).json({ error: 'Too many attempts. Please wait 15 minutes and try again.' });
@@ -94,7 +160,7 @@ app.post('/api/admin/login', (req, res) => {
   attempts.delete(ip);
   const secure = req.secure ? '; Secure' : '';
   res.set('Set-Cookie', `ssf_admin=${makeToken()}; HttpOnly; Path=/; SameSite=Strict; Max-Age=${SESSION_MS / 1000}${secure}`);
-  res.json({ ok: true, defaultPassword: usingDefaultPassword });
+  res.json({ ok: true, defaultPassword: usingDefaultPassword, persistent: PERSISTENT });
 });
 app.post('/api/admin/logout', (req, res) => { res.set('Set-Cookie', 'ssf_admin=; HttpOnly; Path=/; SameSite=Strict; Max-Age=0'); res.json({ ok: true }); });
 
@@ -171,18 +237,21 @@ app.delete('/api/admin/custom/:slug', requireAdmin, (req, res) => {
 
 /* ---------- photo upload (product photos and category circle photos) ---------- */
 const EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
-const makeUpload = (prefix, isValid) => multer({
-  storage: multer.diskStorage({ destination: UPLOAD_DIR, filename: (req, file, cb) => cb(null, `${prefix}${req.params.slug}-${Date.now()}${EXT[file.mimetype]}`) }),
+const makeUpload = isValid => multer({
+  storage: multer.memoryStorage(),
   limits: { fileSize: 6 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, cb) => (SLUG.test(req.params.slug) && isValid(req.params.slug) && EXT[file.mimetype]) ? cb(null, true) : cb(new Error('Please choose a JPG, PNG or WebP image (max 6 MB).'))
 });
-const removeUpload = url => { if (url && url.startsWith('/uploads/')) fs.unlink(path.join(UPLOAD_DIR, path.basename(url)), () => {}); };
-const handleUpload = (uploader, getEntry) => (req, res) => {
-  uploader.single('image')(req, res, err => {
+const removeUpload = url => { store.delImage(url).catch(e => console.error('Could not delete old image:', e.message)); };
+const handleUpload = (prefix, uploader, getEntry) => (req, res) => {
+  uploader.single('image')(req, res, async err => {
     if (err) return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'That image is larger than 6 MB.' : err.message });
     if (!req.file) return res.status(400).json({ error: 'No image received.' });
+    let url;
+    try { url = await store.putImage(`${prefix}${req.params.slug}-${Date.now()}${EXT[req.file.mimetype]}`, req.file.buffer, req.file.mimetype); }
+    catch (e) { console.error(e.message); return res.status(502).json({ error: 'Could not store the photo. Please try again in a moment.' }); }
     const entry = getEntry(req.params.slug);
-    removeUpload(entry.image); entry.image = '/uploads/' + req.file.filename; saveCatalog();
+    removeUpload(entry.image); entry.image = url; saveCatalog();
     res.json({ ok: true, image: entry.image });
   });
 };
@@ -193,9 +262,9 @@ const clearImage = (isValid, getEntry) => (req, res) => {
 };
 const productEntry = (slug, create = true) => catalog.products[slug] || (create ? (catalog.products[slug] = {}) : null);
 const categoryEntry = (slug, create = true) => catalog.categories[slug] || (create ? (catalog.categories[slug] = {}) : null);
-app.post('/api/admin/products/:slug/image', requireAdmin, handleUpload(makeUpload('', knownSlug), productEntry));
+app.post('/api/admin/products/:slug/image', requireAdmin, handleUpload('', makeUpload(knownSlug), productEntry));
 app.delete('/api/admin/products/:slug/image', requireAdmin, clearImage(knownSlug, productEntry));
-app.post('/api/admin/categories/:slug/image', requireAdmin, handleUpload(makeUpload('cat-', k => k in CAT_KEYS), categoryEntry));
+app.post('/api/admin/categories/:slug/image', requireAdmin, handleUpload('cat-', makeUpload(k => k in CAT_KEYS), categoryEntry));
 app.delete('/api/admin/categories/:slug/image', requireAdmin, clearImage(k => k in CAT_KEYS, categoryEntry));
 
 /* ---------- static ---------- */
@@ -204,4 +273,14 @@ app.use(express.static(PUBLIC_DIR, { extensions: ['html'], maxAge: '1h' }));
 app.use((req, res) => res.status(404).send('Not found'));
 app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'Something went wrong. Please try again.' }); });
 
-app.listen(PORT, () => console.log(`Sri Shakthi Foods running on http://localhost:${PORT}  (admin: /admin)  data: ${DATA_DIR}`));
+/* Start only after the saved data has been loaded. If the storage is unreachable we retry, and never start empty
+   (starting empty could overwrite your real data on the next save). */
+(async () => {
+  for (let i = 1; ; i++) {
+    try { await store.init(); hydrate(await store.load()); break; }
+    catch (e) { console.error(`Could not load saved data (try ${i}/6): ${e.message}`); if (i >= 6) { console.error('Giving up. Check SUPABASE_URL / SUPABASE_SERVICE_KEY.'); process.exit(1); } await new Promise(r => setTimeout(r, 4000)); }
+  }
+  catalog.nextId = Math.max(catalog.nextId || 0, BUILTIN_COUNT, ...catalog.custom.map(c => c.id || 0));
+  if (REMOTE) setInterval(() => store.ping().catch(() => {}), 12 * 60 * 60 * 1000).unref();   // light activity so the free project is not paused
+  app.listen(PORT, () => console.log(`Sri Shakthi Foods running on http://localhost:${PORT}  (admin: /admin)`));
+})();

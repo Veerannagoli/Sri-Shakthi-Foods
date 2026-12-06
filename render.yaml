@@ -11,11 +11,9 @@ services:
         sync: false            # you will be asked for it in the Render dashboard
       - key: SESSION_SECRET
         generateValue: true
-      # To keep admin changes across restarts/deploys, use a paid plan, add a Disk
-      # mounted at /var/data and uncomment the next two lines:
-      # - key: DATA_DIR
-      #   value: /var/data
-    # disk:
-    #   name: shop-data
-    #   mountPath: /var/data
-    #   sizeGB: 1
+      # Permanent storage on the free plan (see DEPLOY-RENDER.txt, step "Keep your changes permanently"):
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      # Alternative: a paid Render Disk mounted at /var/data, with DATA_DIR=/var/data

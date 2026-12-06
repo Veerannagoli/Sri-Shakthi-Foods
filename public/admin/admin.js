@@ -32,8 +32,8 @@
 
   /* ---------- login / session ---------- */
   function showLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#pw').value = ''; setTimeout(() => $('#pw').focus(), 50); }
-  async function showApp(defaultPw) {
-    $('#login').hidden = true; $('#app').hidden = false; $('#pwWarn').hidden = !defaultPw;
+  async function showApp(defaultPw, persistent) {
+    $('#login').hidden = true; $('#app').hidden = false; $('#pwWarn').hidden = !defaultPw; $('#storeWarn').hidden = persistent !== false;
     const c = await (await fetch('/api/catalog', { cache: 'no-store' })).json();
     server = c.products || {}; serverCats = c.categories || {}; syncCustom(c); setUpdated(c.updatedAt); draft = {};
     buildControls(); render(); renderCats();
@@ -42,7 +42,7 @@
   $('#pwToggle').onclick = () => { const i = $('#pw'); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#pwToggle').textContent = show ? 'Hide' : 'Show'; };
   $('#loginForm').onsubmit = async e => {
     e.preventDefault(); const b = $('#loginBtn'), er = $('#loginError'); er.hidden = true; b.disabled = true; b.textContent = 'Signing in…';
-    try { const r = await api('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value }) }); await showApp(r.defaultPassword); }
+    try { const r = await api('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value }) }); await showApp(r.defaultPassword, r.persistent); }
     catch (err) { er.textContent = err.message; er.hidden = false; }
     b.disabled = false; b.textContent = 'Sign in';
   };
@@ -242,5 +242,5 @@
   addEventListener('beforeunload', e => { if (dirtyList().length) { e.preventDefault(); e.returnValue = ''; } });
 
   /* start */
-  fetch('/api/admin/session', { credentials: 'same-origin' }).then(r => r.json()).then(s => s.loggedIn ? showApp(s.defaultPassword) : showLogin()).catch(showLogin);
+  fetch('/api/admin/session', { credentials: 'same-origin' }).then(r => r.json()).then(s => s.loggedIn ? showApp(s.defaultPassword, s.persistent) : showLogin()).catch(showLogin);
 })();

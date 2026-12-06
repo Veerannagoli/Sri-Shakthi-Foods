@@ -46,3 +46,7 @@ Prices start blank and show "Price on WhatsApp". Set them in the admin panel. On
 ## Dummy images
 
 Items without a real photo use a generated dummy image (marked "DUMMY IMAGE"). To replace one, drop your photo into `public/assets/products/` with the **same file name** (see `IMAGE-NAMES.csv`). Photos of old catalogue items that are no longer listed are in `public/assets/unused/`.
+
+## Permanent storage
+
+On Render's free plan the disk is erased on restart. Set `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` and the server stores the catalogue and uploaded photos in Supabase Storage instead (bucket `shop-data`, created automatically). Without them it uses `./data` (or `DATA_DIR`) and the admin panel shows a warning. Full steps: `DEPLOY-RENDER.txt`.
