@@ -32,8 +32,10 @@ if (usingDefaultPassword) console.warn('WARNING: ADMIN_PASSWORD is not set. Usin
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 /* ---------- storage: Supabase (permanent, free) or local disk ---------- */
-const SB_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
-const SB_KEY = process.env.SUPABASE_SERVICE_KEY || '';
+const clean = v => String(v || '').trim().replace(/^["'\s]+|["'\s]+$/g, '');   // tolerate quotes / spaces pasted into Render
+let SB_URL = clean(process.env.SUPABASE_URL);
+if (SB_URL) { try { SB_URL = new URL(/^https?:\/\//i.test(SB_URL) ? SB_URL : 'https://' + SB_URL).origin; } catch (e) { console.error('SUPABASE_URL is not a valid web address:', JSON.stringify(SB_URL)); } }   // keeps only https://xxxx.supabase.co
+const SB_KEY = clean(process.env.SUPABASE_SERVICE_KEY);
 const SB_BUCKET = process.env.SUPABASE_BUCKET || 'shop-data';
 const REMOTE = !!(SB_URL && SB_KEY);
 const PERSISTENT = REMOTE || DATA_DIR !== LOCAL_DATA;
@@ -80,6 +82,7 @@ const store = REMOTE ? {
   async delImage(url) { if (url && url.startsWith('/uploads/')) fs.unlink(path.join(UPLOAD_DIR, path.basename(url)), () => {}); },
   async ping() {}
 };
+if (REMOTE) console.log('Supabase host:', new URL(SB_URL).host, '| key type:', SB_KEY.startsWith('sb_secret_') ? 'sb_secret' : SB_KEY.startsWith('eyJ') ? 'service_role (JWT)' : 'UNKNOWN - check the key');
 console.log(REMOTE ? `Storage: Supabase bucket "${SB_BUCKET}" (permanent)` : PERSISTENT ? `Storage: disk ${DATA_DIR}` : 'WARNING: Storage is temporary (no Supabase / Disk). Admin changes will be LOST when the server restarts.');
 
 /* ---------- catalog store ---------- */
@@ -278,7 +281,7 @@ app.use((err, req, res, next) => { console.error(err); res.status(500).json({ er
 (async () => {
   for (let i = 1; ; i++) {
     try { await store.init(); hydrate(await store.load()); break; }
-    catch (e) { console.error(`Could not load saved data (try ${i}/6): ${e.message}`); if (i >= 6) { console.error('Giving up. Check SUPABASE_URL / SUPABASE_SERVICE_KEY.'); process.exit(1); } await new Promise(r => setTimeout(r, 4000)); }
+    catch (e) { console.error(`Could not load saved data (try ${i}/6): ${e.message}${e.cause ? ' | reason: ' + (e.cause.code || '') + ' ' + (e.cause.message || e.cause) : ''}`); if (i >= 6) { console.error('Giving up. Check SUPABASE_URL / SUPABASE_SERVICE_KEY.'); process.exit(1); } await new Promise(r => setTimeout(r, 4000)); }
   }
   catalog.nextId = Math.max(catalog.nextId || 0, BUILTIN_COUNT, ...catalog.custom.map(c => c.id || 0));
   if (REMOTE) setInterval(() => store.ping().catch(() => {}), 12 * 60 * 60 * 1000).unref();   // light activity so the free project is not paused
