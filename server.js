@@ -1,4 +1,3 @@
-
 'use strict';
 /* Sri Shakthi Foods — storefront + admin API.
    Env: ADMIN_PASSWORD, SESSION_SECRET, PORT
@@ -64,8 +63,11 @@ const SB_BUCKET = process.env.SUPABASE_BUCKET || 'shop-data';
 const REMOTE = !!(SB_URL && SB_KEY);
 const PERSISTENT = REMOTE || DATA_DIR !== LOCAL_DATA;
 
+// Supports old JWT service_role keys and new sb_secret_ keys.
 const sbHeaders = extra => ({
-  ...(SB_KEY.startsWith('sb_') ? {} : { Authorization: `Bearer ${SB_KEY}` }),
+  ...(SB_KEY.startsWith('sb_')
+    ? {}
+    : { Authorization: `Bearer ${SB_KEY}` }),
   apikey: SB_KEY,
   ...extra
 });
@@ -848,6 +850,7 @@ app.use((err, req, res, next) => {
     ...catalog.custom.map(c => c.id || 0)
   );
 
+  // Light activity so the free Supabase project is not paused.
   if (REMOTE) {
     setInterval(
       () => store.ping().catch(() => {}),
@@ -856,6 +859,8 @@ app.use((err, req, res, next) => {
   }
 
   app.listen(PORT, () =>
-    console.log(`Sri Shakthi Foods running on http://localhost:${PORT} (admin: /admin)`)
+    console.log(
+      `Sri Shakthi Foods running on http://localhost:${PORT} (admin: /admin)`
+    )
   );
 })();
