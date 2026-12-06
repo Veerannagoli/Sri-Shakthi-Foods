@@ -7,14 +7,17 @@
   // Admin changes (prices + images) come from the server; the site still works as a static page if it is unreachable.
   try {
     const r = await fetch('/api/catalog', {cache:'no-store', signal: AbortSignal.timeout(4000)});
-    const c = r.ok ? await r.json() : {}, m = c.products || {}, ci = c.categories || {};
+    const c = r.ok ? await r.json() : {}, m = c.products || {}, ci = c.categories || {}, details = c.details || {};
     // products added from the admin panel
     (c.custom || []).forEach(rec => { if (!products.some(p => p.slug === rec.slug)) products.push(buildCustomProduct(rec)); });
+    // products removed from the admin panel (built-in products are hidden persistently)
+    const deleted = new Set(c.deleted || []);
+    for (let i = products.length - 1; i >= 0; i--) if (deleted.has(products[i].slug)) products.splice(i, 1);
     // category photos changed from the admin panel
     const catImg = cat => (ci[categoryKey(cat)] && ci[categoryKey(cat)].image) || categoryDefaultImage(cat);
     document.querySelectorAll('.cat-item').forEach(b => { const im = b.querySelector('img'); if (im) im.src = catImg(b.dataset.category); });
     products.filter(p => p.custom).forEach(p => { p.image = p.fallback = catImg(p.category); });
-    products.forEach(p => { const o = m[p.slug]; if (!o) return;
+    products.forEach(p => { const d = details[p.slug]; if (d) { if (d.name) p.name = d.name; if (d.te !== undefined) p.te = d.te; if (d.description !== undefined) p.description = d.description; } const o = m[p.slug]; if (!o) return;
       if (Array.isArray(o.prices)) p.sizes.forEach((s,i) => { s.price = o.prices[i] == null ? null : Number(o.prices[i]); });
       if (o.image) { p.image = o.image; p.hasPhoto = true; } });
     products.forEach(p => p.price = p.sizes[0].price);

@@ -35,7 +35,7 @@
   async function showApp(defaultPw, persistent) {
     $('#login').hidden = true; $('#app').hidden = false; $('#pwWarn').hidden = !defaultPw; $('#storeWarn').hidden = persistent !== false;
     const c = await (await fetch('/api/catalog', { cache: 'no-store' })).json();
-    server = c.products || {}; serverCats = c.categories || {}; syncCustom(c); setUpdated(c.updatedAt); draft = {};
+    server = c.products || {}; serverCats = c.categories || {}; syncCustom(c); const deleted = new Set(c.deleted || []); for (let i = products.length - 1; i >= 0; i--) if (deleted.has(products[i].slug)) products.splice(i, 1); Object.entries(c.details || {}).forEach(([slug, d]) => { const p = products.find(x => x.slug === slug); if (p) Object.assign(p, d); }); setUpdated(c.updatedAt); draft = {};
     buildControls(); render(); renderCats();
   }
   const setUpdated = t => $('#updated').textContent = t ? 'Last saved ' + new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'No changes saved yet';
@@ -76,7 +76,7 @@
   const rowHtml = p => { const v = cur(p), id = String(p.id).padStart(3, '0'), custom = server[p.slug] && server[p.slug].image;
     return `<article class="row${isDirty(p) ? ' dirty' : ''}" data-slug="${p.slug}">
       <div class="photo"><img src="${esc(imgSrc(p))}" alt="" loading="lazy" data-slug="${p.slug}"><label class="chg">${hasPhoto(p) ? 'Change photo' : 'Add photo'}<input type="file" accept="image/jpeg,image/png,image/webp"></label>${custom ? '<button class="link reset" type="button">Use original photo</button>' : ''}</div>
-      <div class="name"><b>${esc(p.name)}${p.custom ? '<span class="mine">Added by you</span>' : ''}</b>${p.te ? `<span class="te" lang="te">${esc(p.te)}</span>` : ''}<small>${esc(p.category)} · SF-${id}</small>${p.custom ? '<div class="acts"><button class="link edit" type="button">Edit details</button><button class="link del" type="button">Delete</button></div>' : ''}</div>
+      <div class="name"><b>${esc(p.name)}${p.custom ? '<span class="mine">Added by you</span>' : ''}</b>${p.te ? `<span class="te" lang="te">${esc(p.te)}</span>` : ''}<small>${esc(p.category)} · SF-${id}</small><div class="acts"><button class="link edit" type="button">Edit details</button><button class="link del" type="button">Delete</button></div></div>
       ${[0, 1].map(i => `<div class="price"><label>${esc(p.sizes[i].label)}<span class="money"><i>₹</i><input inputmode="decimal" data-i="${i}" value="${esc(v[i])}" placeholder="Not set" aria-label="Price for ${esc(p.name)}, ${esc(p.sizes[i].label)}"></span></label></div>`).join('')}
       <div class="state">${stateTag(p)}</div></article>`; };
   const stateTag = p => isDirty(p) ? '<span class="tag dirty">Unsaved</span>' : hasPrice(p) ? '<span class="tag ok">Saved</span>' : '<span class="tag none">No price</span>';
@@ -145,8 +145,8 @@
     editing = p || null; $('#pForm').reset(); $('#pError').hidden = true;
     $('#pCat').innerHTML = CATS.map(c => `<option value="${esc(c)}">${esc(categoryLabels[c] || c)}</option>`).join('');
     $('#pTitle').textContent = p ? 'Edit product' : 'Add a product'; $('#pSubmit').textContent = p ? 'Save details' : 'Add product';
-    $('#pPrices').hidden = $('#pPhotoWrap').hidden = !!p;
-    if (p) { $('#pCat').value = p.category; $('#pName').value = p.name; $('#pTe').value = p.te || ''; $('#pDesc').value = p.description === productDescriptions[p.category] ? '' : p.description; }
+    $('#pPrices').hidden = $('#pPhotoWrap').hidden = !!p; $('#pCat').disabled = !!p;
+    if (p) { $('#pCat').value = p.category; $('#pName').value = p.name; $('#pTe').value = p.te || ''; $('#pDesc').value = p.description || ''; }
     else if (cat !== 'All') $('#pCat').value = cat;
     pCatChange(); pm.hidden = false; document.body.style.overflow = 'hidden'; setTimeout(() => $('#pName').focus(), 30);
   }
@@ -169,8 +169,10 @@
     try {
       const json = { 'Content-Type': 'application/json' };
       if (editing) {
-        const r = await api('/api/admin/custom/' + editing.slug, { method: 'PATCH', headers: json, body: JSON.stringify(body) });
-        Object.assign(editing, buildCustomProduct(r.product), { id: editing.id }); setUpdated(r.updatedAt); closeProductForm(); render(); toast('Details saved. The shop is updated.');
+        const endpoint = editing.custom ? '/api/admin/custom/' + editing.slug : '/api/admin/product-details/' + editing.slug;
+        const r = await api(endpoint, { method: 'PATCH', headers: json, body: JSON.stringify(body) });
+        if (editing.custom) Object.assign(editing, buildCustomProduct(r.product), { id: editing.id }); else Object.assign(editing, r.details);
+        setUpdated(r.updatedAt); closeProductForm(); render(); toast('Details saved. The shop is updated.');
       } else {
         const r = await api('/api/admin/custom', { method: 'POST', headers: json, body: JSON.stringify(body) });
         const np = buildCustomProduct(r.product); products.push(np); server[np.slug] = { prices: r.prices || undefined }; setUpdated(r.updatedAt);
@@ -188,8 +190,8 @@
     const row = e.target.closest('.row'); if (!row) return; const p = products.find(x => x.slug === row.dataset.slug);
     if (e.target.closest('.edit')) return openProductForm(p);
     if (!e.target.closest('.del')) return;
-    if (!confirm(`Delete “${p.name}” from the shop? Its photo and prices will be removed too. This cannot be undone.`)) return;
-    try { await api('/api/admin/custom/' + p.slug, { method: 'DELETE' }); products.splice(products.indexOf(p), 1); delete server[p.slug]; delete draft[p.slug]; render(); renderCats(); toast('Product deleted.'); }
+    if (!confirm(`Delete “${p.name}” from the shop? Its saved photo, prices and custom details will be removed too. This cannot be undone.`)) return;
+    try { await api('/api/admin/products/' + p.slug, { method: 'DELETE' }); products.splice(products.indexOf(p), 1); delete server[p.slug]; delete draft[p.slug]; render(); renderCats(); toast('Product deleted from the shop.'); }
     catch (err) { toast(err.message, true); }
   });
 
