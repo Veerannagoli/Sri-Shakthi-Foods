@@ -1,0 +1,26 @@
+SRI SHAKTHI FOODS — FINAL STOREFRONT REDESIGN
+
+Design direction
+- Minimal product-first storefront; no About Us, company story, business statistics or product-count labels.
+- Original Sri Shakthi Foods logo centered in a clean white header, with simple navigation below.
+- Forest-green and white palette with restrained sage accents; consistent Manrope typography.
+- The 'Main products' strip was removed. 'Shop our collection' now sits on a green band and its category circles move continuously (pause on hover/touch, arrows still work).
+- Mobile menu is a clean single-row scrolling menu; WhatsApp button is a green circle with a white icon.
+- Category image carousel scrolls horizontally and auto-advances; selecting a category filters the catalogue.
+- Product catalogue displays all available products without a Load More step or count/progress display.
+- Four product cards per row on wide desktop, three on medium screens and two on mobile.
+- Admin workspace uses the same green-and-white visual system; product editing, prices, images, category photos and persistent storage integration are retained.
+
+Run locally
+1. Install Node.js 18 or newer.
+2. Open this folder in a terminal.
+3. Run: npm install
+4. Run: npm start
+5. Open: http://localhost:3000
+6. Admin: http://localhost:3000/admin
+
+Admin security
+- Set ADMIN_PASSWORD to a strong password in your hosting environment.
+- Set SESSION_SECRET to a long random secret.
+- Configure persistent storage as described in DEPLOY-RENDER.txt.
+- Do not commit .env or secret keys.

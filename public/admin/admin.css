@@ -1,5 +1,5 @@
-:root{--paper:#f8f5ef;--card:#fff;--ink:#241f1b;--muted:#7a7068;--line:#e7dfd2;--red:#c4161c;--red-d:#a30f14;--bronze:#8f5f33;--ok:#2b7a47;--okbg:#e8f4ec;--warnbg:#fdf1d8;--dirty:#fff8e6;--r:10px;
---sans:'Manrope',system-ui,sans-serif;--serif:'Cormorant Garamond',Georgia,serif;--forest:#14301f;--gold:#c79a3f}
+:root{--paper:#f8f5ef;--card:#fff;--ink:#241f1b;--muted:#7a7068;--line:#e7dfd2;--red:#a70f18;--red-d:#7e1017;--bronze:#9a673a;--ok:#2b7a47;--okbg:#e8f4ec;--warnbg:#fdf1d8;--dirty:#fff8e6;--r:10px;
+--sans:'Manrope',system-ui,sans-serif;--serif:'Cormorant Garamond',Georgia,serif;--forest:#6f1718;--gold:#c99a57}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.5 var(--sans)}
@@ -127,3 +127,75 @@ input:focus,select:focus,textarea:focus{border-color:var(--bronze);outline:none;
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field .opt{font-style:normal;font-weight:500;color:var(--muted);font-size:12px;margin-left:4px}
 .field input[type=file]{padding:9px 10px;font-size:14px}
+
+/* Brand-matched admin workspace */
+:root{--paper:#fff8f2;--card:#fffdfa;--ink:#291d1a;--muted:#786762;--line:#eadbd2;--forest:#6f1718;--gold:#c99a57}
+body{background:linear-gradient(145deg,#fff8f2,#f7ece4);color:var(--ink)}
+.top{background:rgba(255,253,250,.96);border-bottom:1px solid #eadbd2;box-shadow:0 8px 24px #6f17180b}
+.brand-mark{width:104px;height:76px;border-radius:0;background:#fff;box-shadow:none;overflow:hidden}
+.brand-mark img{object-fit:contain}
+.login-brand .brand-mark{width:170px;height:140px}
+.login-card{border-color:#eadbd2;box-shadow:0 28px 70px -38px #6f171855}
+.btn.primary{background:#8e171b}.btn.primary:hover{background:#671014}
+.chip.on{background:#6f1718;border-color:#6f1718}
+.bulk{border-left-color:#c99a57}
+.savebar{background:#4b1114}
+:focus-visible{outline-color:#a70f1855}
+@media(max-width:900px){.brand-mark{width:76px;height:60px}.login-brand .brand-mark{width:140px;height:112px}}
+
+
+/* Final admin palette: aligned with the green-and-white storefront */
+:root{--paper:#f5f8f5;--card:#fff;--ink:#17251d;--muted:#66766c;--line:#dfe9e2;--forest:#176342;--gold:#789b43;--red:#176342;--red-d:#10452f;--bronze:#789b43;--ok:#247a53;--okbg:#e7f3ea}
+body{background:#f4f8f5;color:#17251d}
+.top{background:#fff;border-bottom:1px solid #e1ebe4;box-shadow:0 8px 24px #174e3208}
+.brand b{color:#176342}.brand small{color:#6a806f}
+.brand-mark{background:#fff}
+.btn.primary{background:#176342;border-color:#176342;color:#fff}.btn.primary:hover{background:#10452f;border-color:#10452f}
+.btn.ghost{border-color:#d8e5dc;color:#315b42;background:#fff}.btn.ghost:hover{border-color:#176342;color:#176342;background:#f4f8f5}
+.tab.on{color:#176342;border-bottom-color:#176342}
+.chip.on{background:#176342;border-color:#176342;color:#fff}
+.bulk{border-left-color:#789b43;background:#f7faf7}
+.savebar{background:#10452f}
+:focus-visible{outline-color:#17634255}
+.login-card{border-color:#dfe9e2;box-shadow:0 28px 70px -38px #17634230}
+.cat-card .circle{box-shadow:0 0 0 1px #dfe9e2,0 12px 22px -12px #17634245}
+.cat-card .chg2:hover{border-color:#176342;color:#176342}
+.photo .chg:hover{color:#176342}
+
+/* ===== Admin v9: fully matched to the storefront (forest green + white, Manrope) ===== */
+:root{--paper:#f4f8f5;--card:#fff;--ink:#17251d;--muted:#66766c;--line:#dfe9e2;--forest:#176342;--forest2:#247a53;--gold:#b7c94b;--red:#176342;--red-d:#10452f;--bronze:#247a53;--ok:#176342;--okbg:#e7f3ea;--warnbg:#f1f6dc;--dirty:#f6faea;--serif:'Manrope',system-ui,sans-serif}
+body{background:#f4f8f5}
+h1,h2{font-family:'Manrope',system-ui,sans-serif;font-weight:800;letter-spacing:-.03em}
+a{color:#176342}
+input:focus,select:focus,textarea:focus{border-color:#247a53;box-shadow:0 0 0 3px #17634222}
+.error{color:#10452f;background:#e9f4ec;border:1px solid #cfe5d6}
+.login{background:radial-gradient(1200px 500px at 50% -10%,#e7f3ea 0,#f4f8f5 70%)}
+.login-card{box-shadow:0 28px 70px -38px #17634240}
+.brand b{font-family:'Manrope',system-ui,sans-serif}
+.brand small{color:#4b8663}
+.link{color:#176342}.link:hover{color:#10452f}
+.photo img,.cat-card .circle{background:#eef4ef}
+.tag.none{background:#eef4ef;color:#66766c}.tag.dirty{background:#f1f6dc;color:#4f6a1c}
+.tag.warn2{background:#f1f6dc;color:#4f6a1c}.tag.mine2{background:#e7f3ea;color:#176342}
+.modal{background:#10452f99}
+.stat b,.stats b{color:#176342}
+.tab{color:#66766c}.tab:hover{color:#176342}
+.savebar{background:#10452f;color:#fff}
+.savebar .btn.primary{background:#fff;color:#10452f;border-color:#fff}.savebar .btn.primary:hover{background:#e7f3ea}
+::selection{background:#c9e9a4;color:#10452f}
+.stats dd{color:#176342}.stats .need dd{color:#799b3b}
+
+/* ===== Admin v10: clearly green backgrounds (same green as the storefront band) ===== */
+body{background:#e6f0e9!important}
+.top{background:#176342!important;border-bottom:0!important;box-shadow:0 8px 24px -12px #0d3a26aa!important}
+.top .brand-mark{background:#fff;border-radius:10px;padding:2px}
+.top .brand b{color:#fff}.top .brand small{color:#c3e3a3}
+.top-title h1{color:#fff}.top-title .muted{color:#d3e8da}
+.top nav .btn.ghost{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
+.top nav .btn.ghost:hover{background:#fff;color:#176342;border-color:#fff}
+.warn{background:#d6e9dc;color:#10452f;border-bottom:1px solid #bfdcc9}
+.tab.on{color:#10452f;border-bottom-color:#176342}
+.stats,.row,.cat-card,.toolbar,.card{border-color:#cfe0d5}
+.login{background:#176342!important}
+.login-card{background:#fff}
+.login .muted,.login-card .muted{color:#66766c}
