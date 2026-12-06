@@ -463,3 +463,23 @@ body{overflow-x:clip}
 .collection-band{padding:26px 5% 22px}
 .collection-band .cat-strip{padding:0}
 @media(max-width:760px){.collection-band{padding:18px 4% 14px}}
+
+/* v11: always 2 products side by side on mobile */
+@media(max-width:760px){
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 10px!important}
+  .product-info{padding:10px 9px 0!important}
+  .product-info h3{font-size:13.5px!important;line-height:1.3}
+  .product-info p{display:none}
+  .size-pills{gap:4px;flex-wrap:wrap;margin:8px 0 10px}
+  .size-pill{padding:5px 7px;font-size:10px}
+  .add-full{margin:0 -9px!important;font-size:10px!important;padding:11px 4px!important}
+  .price-now{font-size:15px}
+  .product-tag{font-size:7px;padding:4px 6px;max-width:calc(100% - 16px)}
+}
+@media(prefers-reduced-motion:reduce){.collection-band .cat-track{scroll-behavior:auto}}
+@media(max-width:760px){
+  .product-card{display:flex;flex-direction:column}
+  .product-info{flex:1}
+  .add-full{width:calc(100% + 18px)!important;max-width:none!important;margin:auto -9px 0!important;align-self:stretch}
+  .price-now.ask,.price-now{line-height:1.25}
+}

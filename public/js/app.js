@@ -89,13 +89,12 @@
     // Duplicate the categories once so the strip can loop endlessly.
     const originals=[...t.children];
     originals.forEach(n=>{const c=n.cloneNode(true);c.setAttribute('aria-hidden','true');c.tabIndex=-1;c.classList.add('cat-clone');t.appendChild(c);});
-    const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
     let pos=0,paused=false,last=0,resume;const SPEED=38; // pixels per second
     const half=()=>t.scrollWidth/2;
     const wrap=()=>{const h=half();if(h>0){if(t.scrollLeft>=h)t.scrollLeft-=h;else if(t.scrollLeft<=0)t.scrollLeft+=h;}};
     const hold=ms=>{paused=true;clearTimeout(resume);resume=setTimeout(()=>{pos=t.scrollLeft;paused=false;},ms);};
     function tick(ts){if(!last)last=ts;const dt=Math.min(ts-last,64)/1000;last=ts;
-      if(!paused&&!reduce&&document.visibilityState==='visible'){pos+=SPEED*dt;if(pos>=half())pos-=half();t.scrollLeft=pos;}
+      if(!paused&&document.visibilityState==='visible'){pos+=SPEED*dt;if(pos>=half())pos-=half();t.scrollLeft=pos;}
       requestAnimationFrame(tick);}
     t.scrollLeft=1;pos=1;requestAnimationFrame(tick);
     t.addEventListener('mouseenter',()=>paused=true);t.addEventListener('mouseleave',()=>{pos=t.scrollLeft;paused=false;});
