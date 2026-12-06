@@ -483,3 +483,45 @@ body{overflow-x:clip}
   .add-full{width:calc(100% + 18px)!important;max-width:none!important;margin:auto -9px 0!important;align-self:stretch}
   .price-now.ask,.price-now{line-height:1.25}
 }
+
+/* ===== v12: tidy cart drawer + checkout (mobile friendly) ===== */
+.cart-drawer{height:100vh;height:100dvh;width:min(420px,100%);background:#fff;overflow:hidden}
+.cart-drawer .drawer-head,.checkout-panel .drawer-head{padding:20px 22px 16px;align-items:center;border-bottom:1px solid #e2ebe4;background:#fff}
+.cart-drawer .drawer-head .eyebrow,.checkout-panel .drawer-head .eyebrow{font-size:10px;letter-spacing:.16em;margin:0 0 4px;color:#4b8663}
+.cart-drawer .drawer-head h3,.checkout-panel .drawer-head h3{font-size:22px;line-height:1.2;margin:0;color:#173e2b}
+.close-btn{width:38px;height:38px;flex:none;font-size:20px;color:#173e2b;border-color:#dce8df;background:#fff}
+.close-btn:hover{background:#176342;color:#fff;transform:none}
+.cart-items{flex:1 1 auto;min-height:0;overflow-y:auto;padding:4px 22px;-webkit-overflow-scrolling:touch}
+.cart-empty{text-align:center;padding:44px 8px 30px;display:flex;flex-direction:column;align-items:center}
+.cart-empty span{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#e7f3ea;color:#176342;font-size:26px;margin-bottom:6px}
+.cart-empty h4{font-size:20px;margin:10px 0 6px;color:#173e2b}
+.cart-empty p{font-size:14px;line-height:1.5;margin:0 0 14px;color:#68766e;max-width:260px}
+.text-link{background:none;border:0;color:#176342;font-weight:700;font-size:14px;padding:6px}
+.cart-line{grid-template-columns:64px 1fr auto;gap:12px;padding:14px 0}
+.cart-thumb{width:64px;height:64px;border-radius:12px}
+.cart-line-info b{font-family:var(--sans);font-size:15px;font-weight:700;line-height:1.3;color:#173e2b}
+.cart-line-info small{display:block;margin-top:2px;font-size:12px}
+.qty-control{gap:10px;margin-top:8px}.qty-control button{background:#e7f3ea;color:#176342}.qty-control button:hover{background:#176342;color:#fff}
+.cart-line-price{font-size:14px;color:#173e2b}.cart-line-price button{color:#8a948e;font-size:18px}
+.drawer-bottom{flex:none;padding:16px 22px calc(18px + env(safe-area-inset-bottom,0px));background:#f3f7f3;border-top:1px solid #e2ebe4}
+.subtotal{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.subtotal span{font-size:14px;font-weight:600;color:#3e5b49}
+.subtotal b{font-family:var(--sans);font-size:14px;font-weight:700;color:#176342;text-align:right}
+.drawer-bottom p{font-size:12px;line-height:1.5;color:#68766e;margin:6px 0 14px}
+.drawer-bottom .btn{padding:14px 16px;font-size:13px;letter-spacing:.08em;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:10px;background:#176342;color:#fff;border:0;width:100%}
+.drawer-bottom .btn:hover{background:#10452f}
+.clear-cart{margin:12px auto 0;font-size:12.5px;color:#68766e}
+/* checkout popup */
+.checkout-modal{padding:12px}
+.checkout-panel{border-radius:20px;background:#fff;width:min(560px,100%)}
+.checkout-intro{padding:16px 22px 0;font-size:14px;line-height:1.5}
+.checkout-panel form{padding:16px 22px 22px}
+.checkout-panel label{font-size:10.5px;margin-bottom:12px}
+.checkout-panel label input,.checkout-panel label select,.checkout-panel label textarea{padding:12px 14px;border-radius:10px;margin-top:6px;border-color:#dce8df}
+.checkout-panel label input:focus,.checkout-panel label textarea:focus,.checkout-panel label select:focus{border-color:#176342;box-shadow:0 0 0 3px #17634222}
+.checkout-summary{background:#f3f7f3;margin:4px 0 16px}.checkout-summary div{font-size:14px;gap:12px}.checkout-summary b{font-size:14px;text-align:right}
+.checkout-panel .btn{padding:14px 16px;font-size:13px;letter-spacing:.06em;border-radius:999px;background:#176342;color:#fff;border:0;display:flex;align-items:center;justify-content:center;gap:10px}
+@media(max-width:560px){.form-row{grid-template-columns:1fr;gap:0}.cart-drawer{width:100%}}
+.checkout-summary div{flex-wrap:wrap;align-items:baseline}.checkout-summary span{font-size:13px;color:#53665a}.checkout-summary b{font-size:13px;margin-left:auto}
+.toast{white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;padding:12px 22px;bottom:auto;top:16px;transform:translate(-50%,-30px);background:#176342;border-color:#b7c94b}
+.toast.show{transform:translate(-50%,0)}
